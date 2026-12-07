@@ -6,17 +6,7 @@
     <title>Molly Swimming - 梓嫣的游泳紀錄</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="css/styles.css">
-    <!-- Google Fonts: Noto Sans TC for a cleaner look, and a rounded font variant -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Varela+Round&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Noto Sans TC', sans-serif; }
-        .rounded-font { font-family: 'Varela+Round', 'Noto Sans TC', sans-serif; }
-        
-        /* Gradient Header */
-        .nav-gradient {
-            background: linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #60a5fa 100%);
-        }
-
         /* Slider Animations */
         .slider-container {
             position: relative;
@@ -29,7 +19,7 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            object-cover: cover;
+            object-fit: contain;
             opacity: 0;
             transition: opacity 1s ease-in-out;
         }
@@ -47,7 +37,7 @@
                     <a href="index.html" class="text-2xl font-black rounded-font tracking-tight">Molly Swimming</a>
                 </div>
                 <div class="hidden md:flex items-center space-x-8 font-bold">
-                    <a href="index.html" class="text-blue-100 hover:text-white transition">首頁</a>
+                    <a href="index.html" class="text-white underline underline-offset-8 transition">首頁</a>
                     <a href="events.html" class="text-blue-100 hover:text-white transition">賽事紀錄</a>
                     <a href="records.html" class="text-blue-100 hover:text-white transition">成績查詢與更新</a>
                 </div>
@@ -72,20 +62,27 @@
             <!-- Left Side: Image Slider -->
             <div class="flex flex-col">
                 <h2 class="text-2xl font-bold text-blue-800 mb-4 border-l-4 border-blue-500 pl-3 rounded-font">精彩瞬間</h2>
-                <div class="slider-container shadow-xl border-4 border-white bg-gray-200">
+                <div id="hero-slider" class="slider-container shadow-xl border-4 border-white bg-gray-200 group">
                     <!-- Images will be cycled by JS -->
                     <img src="assets/images/slider/1.jpg" class="slider-img active" alt="Slider 1">
                     <img src="assets/images/slider/2.jpg" class="slider-img" alt="Slider 2">
                     <img src="assets/images/slider/3.jpg" class="slider-img" alt="Slider 3">
                     <img src="assets/images/slider/4.jpg" class="slider-img" alt="Slider 4">
                     <img src="assets/images/slider/5.jpg" class="slider-img" alt="Slider 5">
-                    
-                    <!-- Overlay for text or info if needed later -->
+
+                    <!-- Prev / Next Controls -->
+                    <button type="button" id="slider-prev" aria-label="上一張" class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/40 hover:bg-black/65 text-white text-2xl flex items-center justify-center opacity-80 md:opacity-0 md:group-hover:opacity-100 transition">&#8249;</button>
+                    <button type="button" id="slider-next" aria-label="下一張" class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/40 hover:bg-black/65 text-white text-2xl flex items-center justify-center opacity-80 md:opacity-0 md:group-hover:opacity-100 transition">&#8250;</button>
+
+                    <!-- Overlay badge -->
                     <div class="absolute bottom-4 left-4 bg-black/40 text-white px-4 py-1 rounded-full text-xs backdrop-blur-sm">
                         Molly's Swimming Life
                     </div>
+
+                    <!-- Dot indicators -->
+                    <div id="slider-dots" class="absolute bottom-4 right-4 z-10 flex items-center space-x-2 bg-black/35 px-3 py-1.5 rounded-full backdrop-blur-sm"></div>
                 </div>
-                <p class="mt-3 text-sm text-gray-500 italic px-2">提示：我會自動更換照片，歡迎隨時回來看看新驚喜！</p>
+                <p class="mt-3 text-sm text-gray-500 italic px-2">提示：滑鼠移入可暫停輪播，也可點擊左右箭頭或圓點切換照片。</p>
             </div>
 
             <!-- Right Side: AI Image with Summary -->
@@ -97,20 +94,20 @@
                 <div class="p-8">
                     <h3 class="text-2xl font-black text-gray-800 mb-4 rounded-font">最新賽事摘要</h3>
                     <div class="space-y-4 mb-6">
-                        <div class="flex items-start space-x-3">
+                        <a href="events/2026_dreamcup_winter.html" class="flex items-start space-x-3 p-2 -mx-2 rounded-xl hover:bg-blue-50 transition">
                             <span class="bg-blue-100 text-blue-600 p-2 rounded-lg">🏊</span>
                             <div>
-                                <p class="font-bold text-gray-800">2026 夢想盃 春季</p>
+                                <p class="font-bold text-gray-800 hover:text-blue-600 transition">2026 夢想盃 冬季</p>
+                                <p class="text-sm text-gray-500">2026 年末冬季賽，記錄奮力划水與成長</p>
+                            </div>
+                        </a>
+                        <a href="events/2026_dreamcup_spring.html" class="flex items-start space-x-3 p-2 -mx-2 rounded-xl hover:bg-blue-50 transition">
+                            <span class="bg-blue-100 text-blue-600 p-2 rounded-lg">🏊</span>
+                            <div>
+                                <p class="font-bold text-gray-800 hover:text-blue-600 transition">2026 夢想盃 春季</p>
                                 <p class="text-sm text-gray-500">完美完賽，成績持續進步中</p>
                             </div>
-                        </div>
-                        <div class="flex items-start space-x-3">
-                            <span class="bg-blue-100 text-blue-600 p-2 rounded-lg">🏊</span>
-                            <div>
-                                <p class="font-bold text-gray-800">2026 基隆市中小聯運</p>
-                                <p class="text-sm text-gray-500">代表學校參賽，展現拼勁</p>
-                            </div>
-                        </div>
+                        </a>
                     </div>
                     <a href="events.html" class="block text-center py-3 px-6 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition transform hover:-translate-y-1 shadow-lg">查看完整賽事紀錄 →</a>
                 </div>
@@ -130,22 +127,72 @@
         </div>
     </footer>
 
+    <script src="js/app.js"></script>
     <script>
-        // Image Slider Logic
+        // Image Slider Logic with Controls, Dots & Hover Pause
         document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('hero-slider');
             const images = document.querySelectorAll('.slider-img');
+            const dotsContainer = document.getElementById('slider-dots');
+            const prevBtn = document.getElementById('slider-prev');
+            const nextBtn = document.getElementById('slider-next');
             let currentIndex = 0;
+            let timerId = null;
 
-            function nextImage() {
+            const dots = Array.from(images).map((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', `第 ${idx + 1} 張照片`);
+                dot.className = idx === 0
+                    ? 'w-2.5 h-2.5 rounded-full bg-white transition'
+                    : 'w-2.5 h-2.5 rounded-full bg-white/45 hover:bg-white/80 transition';
+                dot.addEventListener('click', () => {
+                    showSlide(idx);
+                    restartAutoPlay();
+                });
+                dotsContainer.appendChild(dot);
+                return dot;
+            });
+
+            function showSlide(index) {
                 images[currentIndex].classList.remove('active');
-                currentIndex = (currentIndex + 1) % images.length;
+                dots[currentIndex].className = 'w-2.5 h-2.5 rounded-full bg-white/45 hover:bg-white/80 transition';
+                currentIndex = (index + images.length) % images.length;
                 images[currentIndex].classList.add('active');
+                dots[currentIndex].className = 'w-2.5 h-2.5 rounded-full bg-white transition';
             }
 
-            // Change image every 4 seconds
-            if (images.length > 1) {
-                setInterval(nextImage, 4000);
+            function startAutoPlay() {
+                if (images.length > 1 && !timerId) {
+                    timerId = setInterval(() => showSlide(currentIndex + 1), 4000);
+                }
             }
+
+            function stopAutoPlay() {
+                if (timerId) {
+                    clearInterval(timerId);
+                    timerId = null;
+                }
+            }
+
+            function restartAutoPlay() {
+                stopAutoPlay();
+                startAutoPlay();
+            }
+
+            prevBtn.addEventListener('click', () => {
+                showSlide(currentIndex - 1);
+                restartAutoPlay();
+            });
+            nextBtn.addEventListener('click', () => {
+                showSlide(currentIndex + 1);
+                restartAutoPlay();
+            });
+
+            slider.addEventListener('mouseenter', stopAutoPlay);
+            slider.addEventListener('mouseleave', startAutoPlay);
+
+            startAutoPlay();
         });
     </script>
 </body>

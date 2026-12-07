@@ -8,17 +8,17 @@
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="bg-blue-50 text-gray-800">
-    <!-- Navigation Bar -->
-    <nav class="bg-blue-600 text-white shadow-lg">
+    <!-- Navigation Bar with Gradient -->
+    <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-4">
             <div class="flex justify-between items-center py-4">
                 <div class="flex items-center space-x-4">
-                    <a href="index.html" class="text-2xl font-bold font-sans">Molly Swimming</a>
+                    <a href="index.html" class="text-2xl font-black rounded-font tracking-tight">Molly Swimming</a>
                 </div>
-                <div class="hidden md:flex items-center space-x-8">
-                    <a href="index.html" class="hover:text-blue-200 transition">首頁</a>
-                    <a href="events.html" class="hover:text-blue-200 transition">賽事紀錄</a>
-                    <a href="records.html" class="text-blue-200 font-bold">成績查詢與更新</a>
+                <div class="hidden md:flex items-center space-x-8 font-bold">
+                    <a href="index.html" class="text-blue-100 hover:text-white transition">首頁</a>
+                    <a href="events.html" class="text-blue-100 hover:text-white transition">賽事紀錄</a>
+                    <a href="records.html" class="text-white underline underline-offset-8 transition">成績查詢與更新</a>
                 </div>
             </div>
         </div>
@@ -97,7 +97,8 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">賽事名稱</label>
-                    <input type="text" id="form-event" placeholder="例如：2025 夢想盃" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
+                    <input type="text" id="form-event" list="event-options" placeholder="可從清單選擇或自行輸入，例如：2026 夢想盃 冬季" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
+                    <datalist id="event-options"></datalist>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">游泳項目</label>
@@ -120,9 +121,14 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-gray-800 text-gray-300 py-10 mt-auto">
+    <footer class="bg-gray-900 text-gray-400 py-12 mt-20">
         <div class="max-w-6xl mx-auto px-4 text-center">
-            <p>&copy; 2026 Molly Swimming. All rights reserved.</p>
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="index.html" class="hover:text-white transition">首頁</a>
+                <a href="events.html" class="hover:text-white transition">賽事紀錄</a>
+                <a href="records.html" class="hover:text-white transition">成績查詢</a>
+            </div>
+            <p class="text-sm">&copy; 2026 Molly Swimming. Created for Molly's Journey.</p>
         </div>
     </footer>
 
@@ -132,21 +138,32 @@
         const GAS_URL = 'https://script.google.com/macros/s/AKfycbzHyxGXTpoxYrQP_wwOBj15-LmMJ9P-Esh15MROo3yiD6yCm8H2BwkmxK4mJ4pT9PnU/exec';
 
         let allRecords = []; // 儲存所有原始資料
+        let pbBySubject = {}; // 儲存各項目最佳成績秒數
         let currentSort = { column: '日期', direction: 'desc' }; // 目前排序狀態
 
         // 處理表單送出 (POST)
         document.getElementById('recordForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const eventName = document.getElementById('form-event').value.trim();
+            const subject = document.getElementById('form-subject').value.trim();
+            const timeVal = document.getElementById('form-time').value.trim();
+            const noteVal = document.getElementById('form-note').value.trim();
+
+            if (!isFinite(MollyApp.parseSwimTime(timeVal))) {
+                alert('成績格式請輸入秒數或分:秒（例如：00:45.12 或 45.12）');
+                return;
+            }
+
             const submitBtn = e.target.querySelector('button[type="submit"]');
             submitBtn.disabled = true;
             submitBtn.textContent = '傳送中...';
 
             const data = {
                 "日期": document.getElementById('form-date').value,
-                "賽事": document.getElementById('form-event').value,
-                "項目": document.getElementById('form-subject').value,
-                "成績": document.getElementById('form-time').value,
-                "備註": document.getElementById('form-note').value
+                "賽事": eventName,
+                "項目": subject,
+                "成績": timeVal,
+                "備註": noteVal
             };
 
             try {
@@ -177,6 +194,8 @@
                 
                 if (result.status === 'success') {
                     allRecords = result.data;
+                    computePersonalBests();
+                    populateEventDatalist();
                     applyFilters(); // 初始載入並套用過濾與排序
                 } else {
                     throw new Error(result.message);
@@ -187,10 +206,37 @@
             }
         }
 
+        function computePersonalBests() {
+            pbBySubject = {};
+            allRecords.forEach(item => {
+                const subj = (item.項目 || '').trim();
+                const sec = MollyApp.parseSwimTime(item.成績);
+                if (!subj || !isFinite(sec)) return;
+                if (!(subj in pbBySubject) || sec < pbBySubject[subj]) {
+                    pbBySubject[subj] = sec;
+                }
+            });
+        }
+
+        function populateEventDatalist() {
+            const datalist = document.getElementById('event-options');
+            if (!datalist) return;
+            const names = new Set(MollyApp.KNOWN_EVENTS);
+            allRecords.forEach(item => {
+                if (item.賽事) names.add(item.賽事.trim());
+            });
+            datalist.innerHTML = '';
+            names.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                datalist.appendChild(opt);
+            });
+        }
+
         // 套用過濾與排序
         function applyFilters() {
-            const eventFilter = document.getElementById('filter-event').value.toLowerCase();
-            const subjectFilter = document.getElementById('filter-subject').value.toLowerCase();
+            const eventFilter = document.getElementById('filter-event').value.trim().toLowerCase();
+            const subjectFilter = document.getElementById('filter-subject').value.trim().toLowerCase();
 
             // 1. 過濾
             let filtered = allRecords.filter(item => {
@@ -208,6 +254,9 @@
                 if (currentSort.column === '日期') {
                     valA = new Date(valA);
                     valB = new Date(valB);
+                } else if (currentSort.column === '成績') {
+                    valA = MollyApp.parseSwimTime(valA);
+                    valB = MollyApp.parseSwimTime(valB);
                 }
 
                 if (valA < valB) return currentSort.direction === 'asc' ? -1 : 1;
@@ -230,13 +279,20 @@
             }
 
             data.forEach(item => {
+                const subj = (item.項目 || '').trim();
+                const sec = MollyApp.parseSwimTime(item.成績);
+                const isPB = subj && isFinite(sec) && pbBySubject[subj] === sec;
+                const pbBadge = isPB
+                    ? `<span class="ml-2 inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-2 py-0.5 rounded-full border border-amber-300">PB</span>`
+                    : '';
+
                 const row = document.createElement('tr');
                 row.className = 'hover:bg-blue-50 transition-colors border-b border-gray-100';
                 row.innerHTML = `
-                    <td class="px-5 py-4 text-sm font-medium text-gray-900">${formatDate(item.日期)}</td>
+                    <td class="px-5 py-4 text-sm font-medium text-gray-900">${MollyApp.formatDate(item.日期)}</td>
                     <td class="px-5 py-4 text-sm text-gray-700">${item.賽事 || ''}</td>
                     <td class="px-5 py-4 text-sm text-gray-700">${item.項目 || ''}</td>
-                    <td class="px-5 py-4 text-sm font-bold text-blue-600 font-mono">${item.成績 || ''}</td>
+                    <td class="px-5 py-4 text-sm font-bold text-blue-600 font-mono">${item.成績 || ''}${pbBadge}</td>
                     <td class="px-5 py-4 text-sm text-gray-500 italic">${item.備註 || '-'}</td>
                 `;
                 body.appendChild(row);
@@ -280,7 +336,13 @@
             return isNaN(d) ? dateStr : d.toLocaleDateString('zh-TW');
         }
 
-        window.onload = loadRecords;
+        document.getElementById('filter-event').addEventListener('input', applyFilters);
+        document.getElementById('filter-subject').addEventListener('input', applyFilters);
+
+        window.onload = () => {
+            populateEventDatalist();
+            loadRecords();
+        };
     </script>
 </body>
 </html>
